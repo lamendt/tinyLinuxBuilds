@@ -1,30 +1,38 @@
 //Author: Levi Amendt levi.amendt@gmail.com
 
-long write(char* str, long len);
-long read(char* buf, long len);
-void exit();
+#include "tinyLib.c"
 
-    __attribute__((section(".text.startup"), noreturn))
+#define USEARGS //comment this out if you don't need command line args
+
+#ifdef USEARGS
+
+char** args;
+
+    __attribute__((section(".text.startup"), naked, noreturn))
 void _start(void) {
-    //First line of code executed goes here
+    asm volatile(
+        "lea 8(%%rsp), %%rax\n\t" // rax = rsp + 8 = &argv
+        "mov %%rax, %0\n\t"
+        "call main\n\t"
+        : "=m"(args)
+    );
     exit();
     __builtin_unreachable();
 }
 
-long write(char* str, long len) {
-    long n;
-    asm volatile("syscall": "=a"(n): "a"(1), "D"(1), "S"(str), "d"(len): "rcx", "r11", "memory");
-    return n;
-}
+#else
 
-long read(char* buf, long len) {
-    long n;
-    asm volatile("syscall": "=a"(n): "a"(0), "D"(0), "S"(buf), "d"(len): "rcx", "r11", "memory");
-    buf[n] = '\0';
-    return n;
-}
+static void main();
 
-void exit() {
-    asm volatile("syscall": : "a"(60), "D"(0): "rcx", "r11");
-    return;
+__attribute__((section(".text.startup"), noreturn))
+void _start(void) {
+    main();
+    exit();
+    __builtin_unreachable();
+} 
+
+#endif
+
+void main() {
+
 }

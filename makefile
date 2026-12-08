@@ -6,7 +6,9 @@ LINK	= make/link.ld
 PAYLOAD	= make/payload
 HEADER	= make/header.asm
 BIN		= make/code.bin
-DROPPER	= 'sed 1d $$0|xz -d>/tmp/a;chmod +x /tmp/a;/tmp/a;exit\n' 
+
+#you can remove the $$@ if you don't need command line args
+DROPPER	= 'T=/tmp/a;sed 1d $$0|xz -d>$$T;chmod +x $$T;exec $$T $$@\n' 
 
 CFLAGS  = -c -nostdlib -ffreestanding -fno-asynchronous-unwind-tables \
           -fno-unwind-tables -fno-stack-protector -fomit-frame-pointer \
